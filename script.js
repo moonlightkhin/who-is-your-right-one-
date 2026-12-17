@@ -7,43 +7,37 @@ let state = {}, timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
 /* ---------- tarot database ---------- */
-// name | personality | heart | communication | look | love | connection tags
-const MAJOR = `The Fool|playful and brave|light-hearted and hopeful|says what pops into their head|bright, curious eyes|invites you on little adventures|n t o
-The Magician|clever and resourceful|focused and passionate|speaks with easy charm|a sharp, lively gaze|turns your wishes into plans|w n o
-The High Priestess|intuitive and private|deep and quietly sensitive|notices what you don't say|a calm, mysterious gaze|shares secrets only with you|k s o
-The Empress|nurturing and graceful|warm and generous|comforts with kind words|an elegant, gentle air|makes sure you feel cared for|h f k
-The Emperor|steady and responsible|composed and protective|is clear and direct|a tidy, confident posture|shows love by being dependable|w h f
-The Hierophant|thoughtful and principled|patient and sincere|explains things kindly|a neat, classic charm|values promises and traditions|s f h
-The Lovers|sweet and open-hearted|affectionate and honest|loves a real heart-to-heart|a soft, magnetic smile|chooses you on purpose|m f n
-The Chariot|driven and determined|bold but self-controlled|gets straight to the point|an energetic, upright stance|makes real effort to see you|t d w
-Strength|gentle yet courageous|patient and reassuring|stays calm in hard talks|a warm, quietly strong presence|supports you through messy days|k h r
-The Hermit|wise and independent|reflective and calm|prefers meaningful talks|a quiet, thoughtful expression|gives you undivided attention|s o d
-Wheel of Fortune|adaptable and lucky|optimistic and lively|tells great stories|a sparkle that changes with their mood|creates happy surprises|m t i
-Justice|fair and honest|balanced and level-headed|listens to both sides|a clean, polished look|treats you as an equal|w s m
-The Hanged Man|creative and unhurried|accepting and dreamy|sees things from a new angle|a relaxed, faraway look|waits patiently for you|d e r
-Death|genuine and transformative|intense but loyal|dislikes pretending|a striking, memorable gaze|grows and changes alongside you|r n c
-Temperance|balanced and kind|peaceful and patient|chooses words with care|a soft, harmonious style|keeps things calm and steady|i e f
-The Devil|magnetic and witty|passionate and intense|flirts with clever teasing|a charming, mischievous grin|is very devoted, while learning healthy space|o w m
-The Tower|unconventional and truthful|honest and spirited|never sugarcoats much|a look that stands out|shakes up your routine sweetly|n t c
-The Star|hopeful and inspiring|serene and compassionate|encourages your dreams|a soft glow when they smile|helps you believe in yourself|i d o
-The Moon|imaginative and mysterious|tender and changeable|opens up best at night|dreamy, soulful eyes|sends thoughtful late-night messages|o d k
-The Sun|cheerful and generous|joyful and open|makes you laugh easily|a radiant, sunny smile|celebrates you out loud|h f m
-Judgement|self-aware and sincere|forgiving and awake to feelings|talks things through honestly|a clear, earnest gaze|shows up when it counts|r c m
-The World|worldly and well-rounded|content and secure|connects with all kinds of people|an easy, confident elegance|builds a shared future with you|i t c`.split('\n').map((l, i) => {
-  const [name, p, h, c, look, love, tags] = l.split('|');
-  return { name, p, h, c, look, love, tags: tags.split(' '), el: [4, 7, 11, 16, 19].includes(i) ? 'fire' : [2, 13, 18].includes(i) ? 'water' : '' };
+// name | personality | character | look | love | shadow | element
+const MAJOR = `The Fool|adventurous and playful|loves trying new things and brings fresh excitement|bright eyes and a relaxed, effortless style|keeps love fun with spontaneous little adventures|can act on impulse and dodge serious talks|f
+The Magician|clever and confident|turns ideas into action and takes the first step|expressive eyes and a well put-together look|charms you, then follows through with plans|can be a bit calculating and promise more than they deliver|a
+The High Priestess|quiet and intuitive|is private, perceptive and careful about who to trust|calm eyes and an elegant, understated style|loves deep talks far more than small talk|can hide their feelings and seem hard to read|w
+The Empress|warm and nurturing|is generous and shows care through thoughtful gestures|a warm smile and a graceful look|looks after you with sweet, thoughtful gestures|can give too much and lean on reassurance|e
+The Emperor|steady and responsible|is dependable, protective and serious about commitment|a strong, mature presence and a neat, classic style|shows love by being steady and taking responsibility|can be stubborn and shy about showing vulnerability|e
+The Hierophant|thoughtful and principled|values loyalty, family and shared values|a neat, classic look and a composed expression|builds love on loyalty and shared values|can be rigid and care too much about expectations|e
+The Lovers|romantic and charming|values real connection and equal effort|a lovely smile and a harmonious, charming style|gives you warm attention and loves sharing everything|can be indecisive and dodge hard choices to keep the peace|a
+The Chariot|determined and independent|is goal-driven and building a bright future|an energetic look and a confident posture|makes real effort to find time for you|can be impatient and too busy to slow down and listen|f
+Strength|patient and courageous|stays steady and protective without being controlling|warm eyes and a gentle, approachable smile|shows love through steady, patient care|can hide their struggles behind a calm face|f
+The Hermit|thoughtful and independent|treasures quiet time and a small circle of trusted people|a thoughtful gaze and a quiet presence|gives you deep attention in quiet moments|can withdraw and overthink instead of sharing|e
+Wheel of Fortune|optimistic and adaptable|welcomes change and happy surprises|a bright smile and a lively, distinctive style|keeps love fresh with happy surprises|can feel restless and unpredictable when life gets routine|f
+Justice|fair and honest|values honesty, equality and clear talks|balanced features and a refined, minimalist style|treats you as an equal and talks things through clearly|can analyse feelings instead of simply feeling them|a
+The Hanged Man|patient and dreamy|sees things from a fresh angle|dreamy eyes and a relaxed, unconventional style|gives you time, understanding and patience|can get lost in thought and put off decisions|w
+Death|deep and resilient|has grown through change and learned from hard lessons|striking features and a memorable presence|loves with deep loyalty once they trust you|can hold on to the past and guard their heart|w
+Temperance|calm and gentle|is a peacemaker who understands both sides|a warm smile and a clean, comfy style|keeps love calm, balanced and kind|can avoid needed conflict and keep worries to themselves|w
+The Devil|magnetic and passionate|is confident and knows what they want|magnetic eyes and a bold, memorable style|loves intensely and with strong devotion|can get jealous or possessive when boundaries blur|f
+The Tower|bold and outspoken|is honest, unconventional and unafraid of change|distinctive features and a style all their own|shakes up your routine in a refreshing way|can speak too bluntly without thinking how it lands|f
+The Star|hopeful and kind|inspires others and keeps an optimistic outlook|bright eyes and a fresh, graceful look|encourages your dreams with honest emotion|can be too idealistic and hope without acting|a
+The Moon|dreamy and intuitive|feels deeply and has a rich imagination|dreamy eyes and a soft, artistic style|is romantic and tender, especially at night|can get anxious and mix up fears with reality|w
+The Sun|cheerful and generous|is warm, funny and puts everyone at ease|a radiant smile and a bright, casual style|celebrates you and fills your days with laughter|can crave attention and feel down when unappreciated|f
+Judgement|honest and self-aware|learns from the past and believes in second chances|a mature look and a composed, polished style|takes love seriously and offers second chances|can be too hard on themselves or slow to forgive|f
+The World|open-minded and accomplished|loves different cultures and fresh perspectives|a polished look and a confident posture|values independence and a true partnership|can be restless or ask too much of themselves|e`.split('\n').map(l => {
+  const [name, p, c, look, love, shadow, el] = l.split('|');
+  return { name, p, c, look, love, shadow, el };
 });
-const SUITS = [
-  ['Wands', 'fire', ['confident', 'adventurous'], 'warm and enthusiastic', 'speaks with lively energy', 'a striking, expressive presence', 'plans exciting things to do together'],
-  ['Cups', 'water', ['gentle', 'empathetic'], 'soft and emotionally open', 'listens with their whole heart', 'a soft, calming gaze', 'remembers the little things you love'],
-  ['Swords', 'air', ['sharp-minded', 'honest'], 'calm and thoughtful', 'enjoys clever, honest talks', 'a neat, composed appearance', 'helps you solve what worries you'],
-  ['Pentacles', 'earth', ['grounded', 'hard-working'], 'steady and patient', 'keeps their word', 'a cosy, well-kept charm', 'shows care through practical help and food']];
-// rank | trait | connection tags
-const RANKS = ['Ace|fresh-hearted|n o t', 'Two|cooperative|m f o', 'Three|sociable|f t i', 'Four|security-loving|h k f', 'Five|resilient|r c w', 'Six|generous|k r e', 'Seven|persistent|w d s', 'Eight|dedicated|s w c', 'Nine|self-assured|h e o', 'Ten|family-minded|f k i', 'Page|curious|s n o', 'Knight|devoted|t d n', 'Queen|caring|k w h', 'King|mature|w m c'];
-const DECK = [...MAJOR, ...SUITS.flatMap(([suit, el, adj, h, c, look, love]) => RANKS.map(r => {
-  const [rank, trait, tags] = r.split('|');
-  return { name: `${rank} of ${suit}`, p: `${trait} and ${pick(adj)}`, h, c, look, love, el, tags: tags.split(' ') };
-}))];
+// minor cards only drive the connection energy: rank | tags
+const RANKS = ['Ace|n o t', 'Two|m f o', 'Three|f t i', 'Four|h k f', 'Five|r c w', 'Six|k r e', 'Seven|w d s', 'Eight|s w c', 'Nine|h e o', 'Ten|f k i', 'Page|s n o', 'Knight|t d n', 'Queen|k w h', 'King|w m c'];
+const MINOR = ['Wands', 'Cups', 'Swords', 'Pentacles'].flatMap(suit => RANKS.map(r => {
+  const [rank, tags] = r.split('|'); return { name: `${rank} of ${suit}`, tags: tags.split(' ') };
+}));
 const MEET = {
   n: ['Your person may be someone new who arrives when you least expect it.', 'This feels like a fresh face and a brand-new chapter.'],
   k: ['You may already know this person. Look kindly at familiar faces.', 'A familiar friendship could slowly show a softer side.'],
@@ -69,10 +63,8 @@ const HAIR = {
 function makeReading() {
   // fresh entropy first; the player's choices only shift it
   const seed = state.card * 7 + state.number * 13 + (state.me === 'male' ? 31 : 0);
-  const a = (rand(78) + seed) % 78;
-  const b = (a + 1 + (rand(77) + seed) % 77) % 78;
-  const A = DECK[a], B = DECK[b], sex = state.like, hair = rand(6);
-  const thickChance = { fire: 75, water: 30, air: 45, earth: 60 }[A.el] || 50;
+  const A = MAJOR[(rand(22) + seed) % 22], B = MINOR[(rand(56) + seed * 3) % 56], sex = state.like, hair = rand(6);
+  const thickChance = { f: 75, w: 30, a: 45, e: 60 }[A.el];
   const c = 'assets/characters/';
   const layers = [
     `${c}body/body-${pick(['white', 'nude', 'brown'])}.png`,
@@ -82,12 +74,12 @@ function makeReading() {
   if (rand(2)) layers.push(`${c}glasses/glasses-0${rand(2) + 1}.png`);
   const [x, y] = A.p.split(' and ');
   const facts = [
-    ['🌷', 'Personality', pick([`They are ${A.p}, and someone who ${A.c}.`, `A ${x}, ${y || 'kind'} soul who ${A.c}.`])],
-    ['🎀', 'Appearance', pick([`Picture ${HAIR[sex][hair]} and ${A.look}.`, `You might notice ${A.look}, plus ${HAIR[sex][hair]}.`])],
-    ['🌙', 'Heart', pick([`Emotionally, they are ${A.h}.`, `Their feelings tend to be ${A.h}.`])],
-    ['💌', 'Love language', pick([`This person ${A.love}.`, `In love, your person ${A.love}.`])],
+    ['🌷', 'Personality', pick([`Your person feels ${A.p}: someone who ${A.c}.`, `Expect someone ${A.p}, who ${A.c}.`])],
+    ['🎀', 'Appearance', pick([`Picture ${HAIR[sex][hair]}, with ${A.look}.`, `You may notice ${A.look}, along with ${HAIR[sex][hair]}.`])],
+    ['💌', 'In love', pick([`In love, they ${A.love}.`, `Your person ${A.love}.`])],
+    ['🌧️', 'Shadow side', pick([`Their shadow side: they ${A.shadow}.`, `Gently remember, they ${A.shadow}.`])],
     ['⭐', 'Your connection', pick(MEET[pick(B.tags)])]];
-  return { title: `${A.name} Energy`, sub: pick([`A ${x} soul with a ${y || 'kind'} heart.`, `Someone ${A.p}, made for slow magic.`]), layers, facts };
+  return { title: `${A.name} + ${B.name} Energy`, sub: `${/^[aeiou]/.test(x) ? 'An' : 'A'} ${x} soul with ${/^[aeiou]/.test(y) ? 'an' : 'a'} ${y} heart.`, layers, facts };
 }
 
 /* ---------- images ---------- */
@@ -109,7 +101,7 @@ async function makePhoto(r, imgs) {
   const v = document.createElement('canvas'); v.width = 1080; v.height = 1350;
   const g = v.getContext('2d');
   const box = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
-  const text = (t, y, size, font = 'Pixelify Sans') => { g.font = `${size}px "${font}", sans-serif`; g.fillStyle = '#5b4a6b'; g.fillText(t, 540, y); };
+  const text = (t, y, size, font = 'DotGothic16') => { do g.font = `${size--}px "${font}", sans-serif`; while (g.measureText(t).width > 980); g.fillStyle = '#5b4a6b'; g.fillText(t, 540, y); };
   box(0, 0, 1080, 1350, '#d9c8f2'); box(24, 24, 1032, 1302, '#fffaf0');
   g.textAlign = 'center';
   [['✦', 70, 90], ['☾', 1000, 100], ['✦', 960, 440], ['☾', 110, 470], ['✦', 150, 230], ['✦', 920, 250]].forEach(([s, x, y]) => { g.font = '48px serif'; g.fillStyle = '#b79be0'; g.fillText(s, x, y); });
